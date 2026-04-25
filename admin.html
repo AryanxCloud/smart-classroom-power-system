@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SmartGrid — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --indigo: #4F46E5; --indigo-light: #818CF8; --indigo-dim: rgba(79,70,229,0.15);
+  --green: #22C55E; --green-dim: rgba(34,197,94,0.15);
+  --red: #EF4444; --red-dim: rgba(239,68,68,0.15);
+  --amber: #F59E0B; --amber-dim: rgba(245,158,11,0.15);
+  --bg: #0F172A; --surface: #1E293B; --surface2: #273549; --surface3: #2E3F55;
+  --border: rgba(99,120,160,0.18); --text: #F1F5F9; --muted: #94A3B8; --muted2: #64748B;
+  --font-display: 'Syne', sans-serif; --font-body: 'DM Sans', sans-serif;
+  --radius: 16px;
+}
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); min-height: 100vh; }
+
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0; width: 240px;
+  background: var(--surface); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; padding: 28px 0; z-index: 100;
+}
+.logo { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; color: white; padding: 0 24px 28px; border-bottom: 1px solid var(--border); }
+.logo span { color: var(--indigo-light); }
+.nav-section { padding: 20px 16px 0; }
+.nav-label { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted2); padding: 0 8px; margin-bottom: 8px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: var(--muted); font-size: 0.9rem; cursor: pointer; transition: all 0.2s; margin-bottom: 2px; text-decoration: none; }
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--indigo-dim); color: var(--indigo-light); }
+.nav-item .icon { font-size: 1.1rem; width: 22px; text-align: center; }
+
+.main { margin-left: 240px; padding: 32px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+.page-title { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; }
+.admin-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--amber-dim); border: 1px solid rgba(245,158,11,0.3); color: var(--amber); padding: 6px 14px; border-radius: 99px; font-size: 0.8rem; font-weight: 600; }
+
+.info-banner {
+  background: var(--indigo-dim); border: 1px solid rgba(79,70,229,0.3);
+  border-radius: 12px; padding: 14px 20px; margin-bottom: 24px;
+  font-size: 0.85rem; color: var(--indigo-light); display: flex; align-items: center; gap: 10px;
+}
+
+.admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+
+.room-control {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px;
+  transition: all 0.3s;
+}
+.room-control.manual-on { border-color: rgba(34,197,94,0.4); box-shadow: 0 0 20px rgba(34,197,94,0.08); }
+.room-control.manual-off { border-color: rgba(239,68,68,0.3); }
+
+.rc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.rc-name { font-family: var(--font-display); font-size: 1rem; font-weight: 700; }
+.override-badge { padding: 3px 10px; border-radius: 99px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.badge-auto { background: var(--indigo-dim); color: var(--indigo-light); }
+.badge-manual { background: var(--amber-dim); color: var(--amber); }
+
+.mode-selector { display: flex; gap: 6px; margin-bottom: 16px; }
+.mode-btn {
+  flex: 1; padding: 9px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface2); color: var(--muted); font-size: 0.82rem;
+  cursor: pointer; transition: all 0.2s; font-family: var(--font-body); font-weight: 500;
+}
+.mode-btn.active-auto { background: var(--indigo-dim); border-color: rgba(79,70,229,0.4); color: var(--indigo-light); }
+.mode-btn.active-on { background: var(--green-dim); border-color: rgba(34,197,94,0.4); color: var(--green); }
+.mode-btn.active-off { background: var(--red-dim); border-color: rgba(239,68,68,0.4); color: var(--red); }
+
+.power-controls { display: flex; gap: 8px; }
+.power-btn {
+  flex: 1; padding: 10px; border-radius: 10px; border: none; cursor: pointer;
+  font-family: var(--font-display); font-size: 0.85rem; font-weight: 600;
+  transition: all 0.2s;
+}
+.power-on { background: var(--green); color: white; }
+.power-on:hover { background: #16A34A; }
+.power-off { background: var(--red); color: white; }
+.power-off:hover { background: #DC2626; }
+.power-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.rc-status { margin-top: 12px; padding: 8px 12px; background: var(--surface2); border-radius: 8px; font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+.logout-btn {
+  padding: 10px 20px; background: var(--red-dim); border: 1px solid rgba(239,68,68,0.3);
+  color: var(--red); border-radius: 10px; cursor: pointer; font-family: var(--font-body);
+  font-size: 0.85rem; font-weight: 500; transition: all 0.2s;
+}
+.logout-btn:hover { background: var(--red); color: white; }
+
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 20px;
+  font-size: 0.85rem; color: var(--text);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+  transform: translateY(20px); opacity: 0;
+  transition: all 0.3s; z-index: 1000;
+  display: flex; align-items: center; gap: 10px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo">Smart<span>Grid</span></div>
+  <div class="nav-section">
+    <div class="nav-label">Navigation</div>
+    <a class="nav-item" href="/dashboard"><span class="icon">📊</span> Dashboard</a>
+    <a class="nav-item active" href="/admin"><span class="icon">🛡️</span> Admin Panel</a>
+    <a class="nav-item" href="/"><span class="icon">📂</span> Upload Timetable</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Admin Panel</div>
+      <div style="color:var(--muted);font-size:0.82rem;margin-top:2px">Manual room power override controls</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <div class="admin-badge">🛡️ Admin: admin</div>
+      <a href="/admin/logout" class="logout-btn">Logout</a>
+    </div>
+  </div>
+
+  <div class="info-banner">
+    ℹ️ In AUTO mode, power is managed by the timetable. Switch to MANUAL to override — Force ON or Force OFF regardless of schedule.
+  </div>
+
+  <div class="admin-grid" id="admin-grid">
+    <div style="color:var(--muted);padding:40px;text-align:center">Loading rooms…</div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="/static/admin.js"></script>
+</body>
+</html>
